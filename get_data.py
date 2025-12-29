@@ -9,7 +9,7 @@ import pandas
 def load_excel(file_path, delimiter = ';'): #from get_data
     try:
         file_path = file_path.strip()   #Try to retrieve ext up to '.', research
-        ext = get_ext(file_path)       
+        ext = utility.get_ext(file_path)       
         if ext == '.csv':
             data = pandas.read_csv(file_path, delimiter = delimiter)
         elif ext in ['.xls','.xlsx']:
@@ -28,7 +28,8 @@ def load_excel(file_path, delimiter = ';'): #from get_data
         print(f"An error occurred: {e}")
         
         
-#Collecting columns from the dataframe and creating corresponding lists
+#Collecting columns from the dataframe and creating corresponding lists\
+'''Issue is somewhere here'''
 def load_excel_to_lists(data, exclude_columns = None, include_columns = None):
     #print(data)
     column_names = data.columns.tolist()
@@ -38,12 +39,11 @@ def load_excel_to_lists(data, exclude_columns = None, include_columns = None):
         column_names_mod = [col for col in column_names if col not in exclude_columns]
     else:
         column_names_mod = column_names
-    columns_as_lists = {col: data[col].tolist() for col in column_names_mod}
+    tensile_data = {col: data[col].tolist() for col in column_names_mod}#Converting tensile data to a dictionary
     print("File loaded successfully") 
-    return columns_as_lists, column_names_mod
+    return tensile_data, column_names_mod
 
 #Converting column names and columns as lists to a dict 
 def col_names_col_lists_to_dict(column_names, columns_as_lists):
     tensile_data = dict(zip(column_names, columns_as_lists))
-    return tensile_data 
- 
+    return tensile_data

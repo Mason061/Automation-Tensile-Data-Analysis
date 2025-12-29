@@ -24,3 +24,7 @@ def get_ext(file_path): #retrieves the extension of a file path
     
 def to_raw(string): #converts a string to raw format.
     return fr"{string}"
+    
+valid_units = ["mm", "cm", "m", "micrometers"] #add more units of measurement
+
+valid_shapes = ["square, rectangle, circle"] #add more shapes and a method for unique shapes

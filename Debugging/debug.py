@@ -1,69 +1,46 @@
-#debugging load_excel
-import random
-import pandas
+import utility
+import get_data
 
-def find_last_char(char_find, string): #from utility
-    i = 0
-    for char in string:
-        #print(f"{char}, {i}")
-        if char == char_find:
-            pos = i
-        i += 1
-    return pos
+class Tensile_test: #Class containing tensile data and sample material properties
 
-def get_ext(file_path): #from utility
+    num_tests = 0
+    initial_length = 0
+    found_i_len = False
+    '''Create setters and getters'''
+    found_shape = False
+    #We need the shape to calculate cross-sectional area
+    #We need to find a way to deal with different units of measurement
+        
+    def find_initial_length(self): #Function to determine the initial length of sample, if it is contained in data, or ask for initial length input 
+        for key in tensile_data: #looping through tensile_data dictionary
+            if key.strip().lower() == 'initial length': #finding initial length column
+                for value in tensile_data[key]: 
+                    if isinstance(value,(float, int)) and value is not None:#Determining if first value is valid
+                        self.initial_length = value #Assigning initial length 
+                        self.found_i_len = True
+                        break     
+            if self.found_i_len == True:        
+                return self.initial_length 
+        if self.found_i_len == False:#If an initial length column was not found, or does not have ay valid values   
+            while isinstance(self.initial_length, (float, int)) == False or self.initial_length <= 0: 
+                try:
+                    self.initial_length = input("Input initial length (mm): ") #Ask the user to manually input the initial length of the sample
+                    self.initial_length = float(self.initial_length)
+                    return self.initial_length
+                except ValueError: #Exception handling 
+                    print(f"'{self.initial_length}' is an invalid input.")                 
+                    
+    def __init__(self, material_n, columns_data): #Constructor
+        self.material = material_n 
+        self.tensile_data = columns_data
+        self.num_tests += 1
+        self.initial_length = self.find_initial_length()
     
-    pos = find_last_char('.', file_path)
-    ext = file_path[pos:]
-    return ext
+'''Accurately identify columns and data'''
 
-'''get ext, debug -> get_data, tensile_test'''
+data = load_excel(r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.xlsx")  
+material = "SS316"
+tensile_data, column_names = load_excel_to_lists(data, exclude_columns = None, include_columns = None) 
+test_t = Tensile_test(material, tensile_data) 
 
-#Loading data from excel csv file into a pandas dataframe, data
-def load_excel(file_path, delimiter = ';'): #from get_data
-    try:
-        file_path = file_path.strip()   #Try to retrieve ext up to '.', research
-        ext = get_ext(file_path)
-       #print(ext) #debugging file reading issues 
-        if ext == '.csv':
-            data = pandas.read_csv(file_path, delimiter = delimiter)
-        elif ext in ['.xls','.xlsx']:
-            data = pandas.read_excel(file_path)
-        else:
-            print("Unsupported file type")
-            sys.exit()
-        pandas.set_option('display.max_rows',None)
-        pandas.set_option('display.max_columns',None)
-        data = data.map(lambda x: str(x).replace(",",".") if isinstance(x, str) else x)
-        return data
-    except FileNotFoundError:
-        print("File not found")
-    except Exception as e:
-        print(f"An error occurred: {e}")
-    '''files = os.listdir('.')
-    print(files)'''
-'''Add functionality for .txt files'''
-
-file1 = r"C:\Users\mason\Documents\Project\Data_materials\compression 2025-06.xls"
-file2 = r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.xlsx"
-file3 = r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.csv"
-file4 = r"C:\Users\mason\Documents\Project\Data_materials\DAQ- Load  - (Timed) en 9.txt"
-
-random.seed(a = None, version = 2)
-choice = random.randint(1,4)
-match choice:  
-    case 1:
-        file_path = file1
-    case 2:
-        file_path = file2
-    case 3:
-        file_path = file2
-    case 4:
-        file_path = file2
-print(file_path)
-
-#ext = get_ext("numm.nommy.nah")
-#print(ext)
-load_excel(f"{file_path}")
-input()
-'''get ext, debug -> get_data, tensile_test'''
+print(test_t.initial_length)
