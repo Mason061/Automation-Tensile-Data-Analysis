@@ -24,7 +24,28 @@ def get_ext(file_path): #retrieves the extension of a file path
     
 def to_raw(string): #converts a string to raw format.
     return fr"{string}"
+
+def get_units():
+    units = None
+    while units not in valid_units:
+                units = input("Input initial length units of measurement \n1: mm\n2: cm\n3: m\n4:micrometers:\n").strip().lower() #Ask the user to manually input the length units of the sample
+                try:
+                    if units == '1':
+                        units = "mm"
+                    if units == '2':
+                        units = "cm"
+                    if units == '3':
+                        units = "m"
+                    if units == '4':
+                        units = "micrometers"
+                except ValueError: #Exception handling 
+                    print(f"'{units}' is an invalid selection.")
+    return units
+
     
 valid_units = ["mm", "cm", "m", "micrometers"] #add more units of measurement
 
-valid_shapes = ["square, rectangle, circle"] #add more shapes and a method for unique shapes
+valid_shapes = ["square", "rectangle", "circle"] #add more shapes and a method for unique shapes
+
+#def area_square(shape, dimensions):
+    
