@@ -1,46 +1,56 @@
+import sys
 import utility
-import get_data
+import pandas
+import os
 
-class Tensile_test: #Class containing tensile data and sample material properties
+def load_data_to_dict(data, exclude_columns = None, include_columns = None):
+    #print(data)
+    column_names = data.columns.tolist()
+    if include_columns is not None:
+        column_names_mod = [col for col in column_names if col in include_columns]
+    elif exclude_columns is not None:
+        column_names_mod = [col for col in column_names if col not in exclude_columns]
+    else:
+        column_names_mod = column_names
+    tensile_data = {col: data[col].tolist() for col in column_names_mod} #Converting tensile data to a dictionary
+    print("File loaded successfully") 
+    return tensile_data, column_names_mod
 
-    num_tests = 0
-    initial_length = 0
-    found_i_len = False
-    '''Create setters and getters'''
-    found_shape = False
-    #We need the shape to calculate cross-sectional area
-    #We need to find a way to deal with different units of measurement
-        
-    def find_initial_length(self): #Function to determine the initial length of sample, if it is contained in data, or ask for initial length input 
-        for key in tensile_data: #looping through tensile_data dictionary
-            if key.strip().lower() == 'initial length': #finding initial length column
-                for value in tensile_data[key]: 
-                    if isinstance(value,(float, int)) and value is not None:#Determining if first value is valid
-                        self.initial_length = value #Assigning initial length 
-                        self.found_i_len = True
-                        break     
-            if self.found_i_len == True:        
-                return self.initial_length 
-        if self.found_i_len == False:#If an initial length column was not found, or does not have ay valid values   
-            while isinstance(self.initial_length, (float, int)) == False or self.initial_length <= 0: 
-                try:
-                    self.initial_length = input("Input initial length (mm): ") #Ask the user to manually input the initial length of the sample
-                    self.initial_length = float(self.initial_length)
-                    return self.initial_length
-                except ValueError: #Exception handling 
-                    print(f"'{self.initial_length}' is an invalid input.")                 
-                    
-    def __init__(self, material_n, columns_data): #Constructor
-        self.material = material_n 
-        self.tensile_data = columns_data
-        self.num_tests += 1
-        self.initial_length = self.find_initial_length()
-    
-'''Accurately identify columns and data'''
+'''***'''
+#Retrieving data from a .txt file    
+def load_txt(file_path):
+    try:
+        os.chmod(file_path, 0o666) #Alter file permissions
+        f = open(file_path, "r")
+    except FileNotFoundError:
+        print("File not found.")
+        return
+    except Exception as e:
+        print(f"an error occurred: {e}")
+        return
+    data = f.read()
+    f.close()
+    return data
 
-data = load_excel(r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.xlsx")  
-material = "SS316"
-tensile_data, column_names = load_excel_to_lists(data, exclude_columns = None, include_columns = None) 
-test_t = Tensile_test(material, tensile_data) 
 
-print(test_t.initial_length)
+def word_seperator(flag, string): #Seperates words in a string into lists
+    i = 0
+    for char in string: #Looping through characters in the string 
+        try:
+            if string[i+1] == flag:
+                print(string[:i+1])
+                input()
+            i += 1
+        except IndexError:
+            print(string[:i+1])
+            input()
+        except Exception as e:
+            print(f"An error ocurred: {e}")
+
+'''***'''        
+data = load_txt(r"C:\Users\mason\Documents\Project\Data_materials\DAQ- Load  - (Timed) en 9.txt")#Retrieving data from a .txt file
+#tensile_data, column_names = load_data_to_dict(data, exclude_columns = None, include_columns = None)
+#print(data)
+word_seperator(' ',data)
+
+#~Consider shelving non-essential features to work on core functionality

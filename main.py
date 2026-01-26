@@ -5,7 +5,7 @@ import os
 #import matplotlib
 #import math
 import get_data
-import mech
+import menu
 import utility
 #import exception_handling
 import tensile_test
@@ -39,13 +39,17 @@ while blncontinue == True:
     #loading data into data-frame 
     #data = load_excel(to_raw(file_path))#fixed later
     
-    #For working 
-    data = load_excel(r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.xlsx")
+    #For working
+    
+    data = load_txt(r"C:\Users\mason\Documents\Project\Data_materials")#Retrieving data from a .txt file
+    print(data)
+    
+    #data = load_excel(r"C:\Users\mason\Documents\Project\Data_materials\SS316Tensiledata.xlsx")
     #data = load_excel(r"C:\Users\mason\Documents\Project\Data_materials\compression 2025-06.xls")    
     material = "SS316"
     
     #Loading column names and column data into lists
-    tensile_data, column_names = load_excel_to_lists(data, exclude_columns = None, include_columns = None) 
+    tensile_data, column_names = load_data_to_dict(data, exclude_columns = None, include_columns = None) 
 
     #loading column names list and column data lists into dictionary 
     #tensile_data = col_names_col_lists_to_dict(column_names, columns_as_lists)
@@ -57,7 +61,7 @@ while blncontinue == True:
     while blnmenu == True:
         time.sleep(0.5)
         os.system("cls")
-        menu = input("Select an option:\n1: Output sample parameters\n2: Output sample data\n")
+        menu = input("Select an option:\n1: Output sample parameters\n2: Output sample data\n3:Output engineering stress")
         if menu == '1': #process for outputting the parameters of the tensile test object
             os.system("cls")
             test_t.print_tensile_parameters()
@@ -67,7 +71,8 @@ while blncontinue == True:
             
         if menu == '3': #Finish*** Access plotting menu
             os.system("cls")
-            '''Create plotting menu + better way to handle menus'''
+            
+            print(test_t.eng_stress)
             
         else:
             print("Invalid selection")
@@ -86,4 +91,6 @@ sys.exit()
 
 '''Edit documentation before continuing'''
 '''Learn more OOP, Functional programming, file handling, and data analysis before continuing'''
+'''dev fast forward to change later'''
 '''Deal with different units and conversions for area. create utility/ math function convert length storing variables to dicts'''
+'''Create plotting menu + better way to handle menus, menu.py'''

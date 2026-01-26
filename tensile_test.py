@@ -15,11 +15,27 @@ class Tensile_test: #Class containing tensile data and sample material propertie
     cross_sectional_width = None
     cross_sectional_length = None
     initial_cross_sectional_area = None
+    eng_stress = list()
     
     '''Create setters and getters'''
     #We need the shape to calculate cross-sectional area
     #We need a way to find the cross-sectional area
-        
+
+    def __init__(self, material_n, columns_data): #Constructor
+        self.material = material_n 
+        for val in columns_data:    #Attempting to convert all numbers in dataframe to real numbers
+            try:
+                val = float(VAL)
+            except:
+                val = val
+        self.tensile_data = columns_data
+        self.num_tests += 1
+        self.initial_length = self.find_initial_length() #Assigning initial length of sample
+        self.length_units = self. find_length_units() #Assigning length units
+        self.sample_shape = self.set_sample_shape() #Assigning the sample crosws-sectional area shape
+        self.initial_cross_sectional_area = self.determine_cross_sectional_area() #determining initial cross-sectional area        
+        self.eng_stress = self.calc_stress()
+    
     def find_initial_length(self): #Function to determine the initial length of sample, if it is contained in data, or ask for initial length input 
         for key in tensile_data: #looping through tensile_data dictionary
             if key.strip().lower() == 'initial length': #finding initial length column
@@ -96,20 +112,6 @@ class Tensile_test: #Class containing tensile data and sample material propertie
             self.initial_cross_sectional_area = self.cross_sectional_width**2*0.5*math.pi
         return self.initial_cross_sectional_area
     
-    def __init__(self, material_n, columns_data): #Constructor
-        self.material = material_n 
-        for val in columns_data:    #Attempting to convert all numbers in dataframe to real numbers
-            try:
-                val = float(VAL)
-            except:
-                val = val
-        self.tensile_data = columns_data
-        self.num_tests += 1
-        self.initial_length = self.find_initial_length() #Assigning initial length of sample
-        self.length_units = self. find_length_units() #Assigning length units
-        self.sample_shape = self.set_sample_shape() #Assigning the sample crosws-sectional area shape
-        self.initial_cross_sectional_area = self.determine_cross_sectional_area() #determining initial cross-sectional area
-
     def print_tensile_parameters(self): #Function to oputput data contained within a Tensile_test object
         print(f"Sample initial length: {self.initial_length} {self.length_units}")
         print(f"Shape of sample cross-sectional area: {self.sample_shape}")
@@ -136,4 +138,29 @@ class Tensile_test: #Class containing tensile data and sample material propertie
             input()
             os.system("cls")
         time.sleep(1.5)
+ 
+
+
+
+
+
+    '''***''' 
+    def calc_stress(self):#Function to calculate engineering stress Kn/mm^2 = MPa
+        for key in self.tensile_data:
+            if key.lower().strip() == "load":
+                
+                print("found")
+                
+                for val in self.tensile_data[key]:
+                    try:
+                        self.eng_stress.append(val/self.initial_cross_sectional_area) #didn't i convert all data to float?
+                    except ValueError:
+                        print("not float")
+                        
+        return self.eng_stress
         
+    '''Fix calc_stress, deal with units, convert to dict'''
+    
+    
+    '''Create c++ wrapper for calculation'''
+    
